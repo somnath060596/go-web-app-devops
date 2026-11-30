@@ -1,0 +1,451 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  creationTimestamp: "2026-11-15T04:32:49Z"
+  generateName: aws-node-
+  generation: 1
+  labels:
+    app.kubernetes.io/instance: aws-vpc-cni
+    app.kubernetes.io/name: aws-node
+    controller-revision-hash: 76c44b5dbb
+    k8s-app: aws-node
+    pod-template-generation: "1"
+  name: aws-node-548q8
+  namespace: kube-system
+  ownerReferences:
+  - apiVersion: apps/v1
+    blockOwnerDeletion: true
+    controller: true
+    kind: DaemonSet
+    name: aws-node
+    uid: 78692e16-f118-4a38-9ed1-6e41a73dce54
+  resourceVersion: "1388"
+  uid: 06356253-2995-4a19-90a8-7b2a08eb00c0
+spec:
+  affinity:
+    nodeAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        nodeSelectorTerms:
+        - matchFields:
+          - key: metadata.name
+            operator: In
+            values:
+            - ip-192-168-19-169.ap-south-1.compute.internal
+  containers:
+  - env:
+    - name: ADDITIONAL_ENI_TAGS
+      value: '{}'
+    - name: ANNOTATE_POD_IP
+      value: "false"
+    - name: AWS_VPC_CNI_NODE_PORT_SUPPORT
+      value: "true"
+    - name: AWS_VPC_ENI_MTU
+      value: "9001"
+    - name: AWS_VPC_K8S_CNI_CUSTOM_NETWORK_CFG
+      value: "false"
+    - name: AWS_VPC_K8S_CNI_EXTERNALSNAT
+      value: "false"
+    - name: AWS_VPC_K8S_CNI_LOGLEVEL
+      value: DEBUG
+    - name: AWS_VPC_K8S_CNI_LOG_FILE
+      value: /host/var/log/aws-routed-eni/ipamd.log
+    - name: AWS_VPC_K8S_CNI_RANDOMIZESNAT
+      value: prng
+    - name: AWS_VPC_K8S_CNI_VETHPREFIX
+      value: eni
+    - name: AWS_VPC_K8S_PLUGIN_LOG_FILE
+      value: /var/log/aws-routed-eni/plugin.log
+    - name: AWS_VPC_K8S_PLUGIN_LOG_LEVEL
+      value: DEBUG
+    - name: CLUSTER_ENDPOINT
+      value: https://D2588E786DCAE13EFD5C84EC42D3C024.gr7.ap-south-1.eks.amazonaws.com
+    - name: CLUSTER_NAME
+      value: go-web-cluster
+    - name: DISABLE_INTROSPECTION
+      value: "false"
+    - name: DISABLE_METRICS
+      value: "false"
+    - name: DISABLE_NETWORK_RESOURCE_PROVISIONING
+      value: "false"
+    - name: ENABLE_IMDS_ONLY_MODE
+      value: "false"
+    - name: ENABLE_IPv4
+      value: "true"
+    - name: ENABLE_IPv6
+      value: "false"
+    - name: ENABLE_MULTI_NIC
+      value: "false"
+    - name: ENABLE_POD_ENI
+      value: "false"
+    - name: ENABLE_PREFIX_DELEGATION
+      value: "false"
+    - name: ENABLE_SUBNET_DISCOVERY
+      value: "true"
+    - name: NETWORK_POLICY_ENFORCING_MODE
+      value: standard
+    - name: VPC_CNI_VERSION
+      value: v1.22.4
+    - name: VPC_ID
+      value: vpc-0a226472adb7b8a55
+    - name: WARM_ENI_TARGET
+      value: "1"
+    - name: WARM_PREFIX_TARGET
+      value: "1"
+    - name: MY_NODE_NAME
+      valueFrom:
+        fieldRef:
+          apiVersion: v1
+          fieldPath: spec.nodeName
+    - name: MY_POD_NAME
+      valueFrom:
+        fieldRef:
+          apiVersion: v1
+          fieldPath: metadata.name
+    image: 602401143452.dkr.ecr.ap-south-1.amazonaws.com/amazon-k8s-cni:v1.22.4-eksbuild.14
+    imagePullPolicy: IfNotPresent
+    livenessProbe:
+      exec:
+        command:
+        - /app/grpc-health-probe
+        - -addr=:50051
+        - -connect-timeout=5s
+        - -rpc-timeout=5s
+      failureThreshold: 3
+      initialDelaySeconds: 60
+      periodSeconds: 10
+      successThreshold: 1
+      timeoutSeconds: 10
+    name: aws-node
+    ports:
+    - containerPort: 61678
+      hostPort: 61678
+      name: metrics
+      protocol: TCP
+    readinessProbe:
+      exec:
+        command:
+        - /app/grpc-health-probe
+        - -addr=:50051
+        - -connect-timeout=5s
+        - -rpc-timeout=5s
+      failureThreshold: 3
+      initialDelaySeconds: 1
+      periodSeconds: 10
+      successThreshold: 1
+      timeoutSeconds: 10
+    resources:
+      requests:
+        cpu: 25m
+    securityContext:
+      capabilities:
+        add:
+        - NET_ADMIN
+        - NET_RAW
+    terminationMessagePath: /dev/termination-log
+    terminationMessagePolicy: File
+    volumeMounts:
+    - mountPath: /host/opt/cni/bin
+      name: cni-bin-dir
+    - mountPath: /host/etc/cni/net.d
+      name: cni-net-dir
+    - mountPath: /host/var/log/aws-routed-eni
+      name: log-dir
+    - mountPath: /var/run/aws-node
+      name: run-dir
+    - mountPath: /run/xtables.lock
+      name: xtables-lock
+    - mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+      name: kube-api-access-2vbn5
+      readOnly: true
+  - args:
+    - --enable-ipv6=false
+    - --enable-network-policy=false
+    - --enable-cloudwatch-logs=false
+    - --enable-policy-event-logs=false
+    - --log-file=/var/log/aws-routed-eni/network-policy-agent.log
+    - --metrics-bind-addr=:8162
+    - --health-probe-bind-addr=:8163
+    - --conntrack-cache-cleanup-period=300
+    - --conntrack-cache-table-size=524288
+    - --log-level=debug
+    env:
+    - name: MY_NODE_NAME
+      valueFrom:
+        fieldRef:
+          apiVersion: v1
+          fieldPath: spec.nodeName
+    image: 602401143452.dkr.ecr.ap-south-1.amazonaws.com/amazon/aws-network-policy-agent:v1.4.0-eksbuild.4
+    imagePullPolicy: IfNotPresent
+    name: aws-eks-nodeagent
+    ports:
+    - containerPort: 8162
+      hostPort: 8162
+      name: agentmetrics
+      protocol: TCP
+    resources:
+      requests:
+        cpu: 25m
+    securityContext:
+      capabilities:
+        add:
+        - NET_ADMIN
+      privileged: true
+    terminationMessagePath: /dev/termination-log
+    terminationMessagePolicy: File
+    volumeMounts:
+    - mountPath: /host/opt/cni/bin
+      name: cni-bin-dir
+    - mountPath: /sys/fs/bpf
+      name: bpf-pin-path
+    - mountPath: /var/log/aws-routed-eni
+      name: log-dir
+    - mountPath: /var/run/aws-node
+      name: run-dir
+    - mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+      name: kube-api-access-2vbn5
+      readOnly: true
+  dnsPolicy: ClusterFirst
+  enableServiceLinks: true
+  hostNetwork: true
+  initContainers:
+  - env:
+    - name: DISABLE_TCP_EARLY_DEMUX
+      value: "false"
+    - name: ENABLE_IPv6
+      value: "false"
+    image: 602401143452.dkr.ecr.ap-south-1.amazonaws.com/amazon-k8s-cni-init:v1.22.4-eksbuild.14
+    imagePullPolicy: IfNotPresent
+    name: aws-vpc-cni-init
+    resources:
+      requests:
+        cpu: 25m
+    securityContext:
+      privileged: true
+    terminationMessagePath: /dev/termination-log
+    terminationMessagePolicy: File
+    volumeMounts:
+    - mountPath: /host/opt/cni/bin
+      name: cni-bin-dir
+    - mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+      name: kube-api-access-2vbn5
+      readOnly: true
+  nodeName: ip-192-168-19-169.ap-south-1.compute.internal
+  preemptionPolicy: PreemptLowerPriority
+  priority: 2000001000
+  priorityClassName: system-node-critical
+  restartPolicy: Always
+  schedulerName: default-scheduler
+  securityContext: {}
+  serviceAccount: aws-node
+  serviceAccountName: aws-node
+  terminationGracePeriodSeconds: 10
+  tolerations:
+  - operator: Exists
+  - effect: NoExecute
+    key: node.kubernetes.io/not-ready
+    operator: Exists
+  - effect: NoExecute
+    key: node.kubernetes.io/unreachable
+    operator: Exists
+  - effect: NoSchedule
+    key: node.kubernetes.io/disk-pressure
+    operator: Exists
+  - effect: NoSchedule
+    key: node.kubernetes.io/memory-pressure
+    operator: Exists
+  - effect: NoSchedule
+    key: node.kubernetes.io/pid-pressure
+    operator: Exists
+  - effect: NoSchedule
+    key: node.kubernetes.io/unschedulable
+    operator: Exists
+  - effect: NoSchedule
+    key: node.kubernetes.io/network-unavailable
+    operator: Exists
+  volumes:
+  - hostPath:
+      path: /sys/fs/bpf
+      type: ""
+    name: bpf-pin-path
+  - hostPath:
+      path: /opt/cni/bin
+      type: ""
+    name: cni-bin-dir
+  - hostPath:
+      path: /etc/cni/net.d
+      type: ""
+    name: cni-net-dir
+  - hostPath:
+      path: /var/log/aws-routed-eni
+      type: DirectoryOrCreate
+    name: log-dir
+  - hostPath:
+      path: /var/run/aws-node
+      type: DirectoryOrCreate
+    name: run-dir
+  - hostPath:
+      path: /run/xtables.lock
+      type: FileOrCreate
+    name: xtables-lock
+  - name: kube-api-access-2vbn5
+    projected:
+      defaultMode: 420
+      sources:
+      - serviceAccountToken:
+          expirationSeconds: 3607
+          path: token
+      - configMap:
+          items:
+          - key: ca.crt
+            path: ca.crt
+          name: kube-root-ca.crt
+      - downwardAPI:
+          items:
+          - fieldRef:
+              apiVersion: v1
+              fieldPath: metadata.namespace
+            path: namespace
+status:
+  conditions:
+  - lastProbeTime: null
+    lastTransitionTime: "2026-11-15T04:32:49Z"
+    observedGeneration: 1
+    status: "True"
+    type: PodReadyToStartContainers
+  - lastProbeTime: null
+    lastTransitionTime: "2026-11-15T04:32:55Z"
+    observedGeneration: 1
+    status: "True"
+    type: Initialized
+  - lastProbeTime: null
+    lastTransitionTime: "2026-11-15T04:33:00Z"
+    observedGeneration: 1
+    status: "True"
+    type: Ready
+  - lastProbeTime: null
+    lastTransitionTime: "2026-11-15T04:33:00Z"
+    observedGeneration: 1
+    status: "True"
+    type: ContainersReady
+  - lastProbeTime: null
+    lastTransitionTime: "2026-11-15T04:32:49Z"
+    observedGeneration: 1
+    status: "True"
+    type: PodScheduled
+  containerStatuses:
+  - allocatedResources:
+      cpu: 25m
+    containerID: containerd://ddefb746584b01ba07c7168a30fe68242ebf5ac2d11ac96cca5193e5ca7e7aa4
+    image: 602401143452.dkr.ecr.ap-south-1.amazonaws.com/amazon/aws-network-policy-agent:v1.4.0-eksbuild.4
+    imageID: 602401143452.dkr.ecr.ap-south-1.amazonaws.com/amazon/aws-network-policy-agent@sha256:fee85e9760dffe4c6434f591cc1aa5c08cbcd89433bfbd827237e024b234140a
+    lastState: {}
+    name: aws-eks-nodeagent
+    ready: true
+    resources:
+      requests:
+        cpu: 25m
+    restartCount: 0
+    started: true
+    state:
+      running:
+        startedAt: "2026-11-15T04:32:59Z"
+    user:
+      linux:
+        gid: 0
+        supplementalGroups:
+        - 0
+        uid: 0
+    volumeMounts:
+    - mountPath: /host/opt/cni/bin
+      name: cni-bin-dir
+    - mountPath: /sys/fs/bpf
+      name: bpf-pin-path
+    - mountPath: /var/log/aws-routed-eni
+      name: log-dir
+    - mountPath: /var/run/aws-node
+      name: run-dir
+    - mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+      name: kube-api-access-2vbn5
+      readOnly: true
+      recursiveReadOnly: Disabled
+  - allocatedResources:
+      cpu: 25m
+    containerID: containerd://d104a9be19fa7f353657fa3c560bada52ab1ef91925d7ff0cfc0c1f26e7ed372
+    image: 602401143452.dkr.ecr.ap-south-1.amazonaws.com/amazon-k8s-cni:v1.22.4-eksbuild.14
+    imageID: 602401143452.dkr.ecr.ap-south-1.amazonaws.com/amazon-k8s-cni@sha256:387a1f13a9d967f800143af657a24fa68c9121f11d5e9eed4753ea9b10166406
+    lastState: {}
+    name: aws-node
+    ready: true
+    resources:
+      requests:
+        cpu: 25m
+    restartCount: 0
+    started: true
+    state:
+      running:
+        startedAt: "2026-11-15T04:32:57Z"
+    user:
+      linux:
+        gid: 0
+        supplementalGroups:
+        - 0
+        uid: 0
+    volumeMounts:
+    - mountPath: /host/opt/cni/bin
+      name: cni-bin-dir
+    - mountPath: /host/etc/cni/net.d
+      name: cni-net-dir
+    - mountPath: /host/var/log/aws-routed-eni
+      name: log-dir
+    - mountPath: /var/run/aws-node
+      name: run-dir
+    - mountPath: /run/xtables.lock
+      name: xtables-lock
+    - mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+      name: kube-api-access-2vbn5
+      readOnly: true
+      recursiveReadOnly: Disabled
+  hostIP: 192.168.19.169
+  hostIPs:
+  - ip: 192.168.19.169
+  initContainerStatuses:
+  - allocatedResources:
+      cpu: 25m
+    containerID: containerd://bb1d9b3424d0fa79ee3c6d0fa12b470f95fdf43289ae0b89e8065bf65d564ec6
+    image: 602401143452.dkr.ecr.ap-south-1.amazonaws.com/amazon-k8s-cni-init:v1.22.4-eksbuild.14
+    imageID: 602401143452.dkr.ecr.ap-south-1.amazonaws.com/amazon-k8s-cni-init@sha256:596bad8a528596ec01fb386dd16910884efd1d790d4590bf5e55821b58bb19a0
+    lastState: {}
+    name: aws-vpc-cni-init
+    ready: true
+    resources:
+      requests:
+        cpu: 25m
+    restartCount: 0
+    started: false
+    state:
+      terminated:
+        containerID: containerd://bb1d9b3424d0fa79ee3c6d0fa12b470f95fdf43289ae0b89e8065bf65d564ec6
+        exitCode: 0
+        finishedAt: "2026-11-15T04:32:53Z"
+        reason: Completed
+        startedAt: "2026-11-15T04:32:53Z"
+    user:
+      linux:
+        gid: 0
+        supplementalGroups:
+        - 0
+        uid: 0
+    volumeMounts:
+    - mountPath: /host/opt/cni/bin
+      name: cni-bin-dir
+    - mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+      name: kube-api-access-2vbn5
+      readOnly: true
+      recursiveReadOnly: Disabled
+  observedGeneration: 1
+  phase: Running
+  podIP: 192.168.19.169
+  podIPs:
+  - ip: 192.168.19.169
+  qosClass: Burstable
+  startTime: "2026-11-15T04:32:48Z"
